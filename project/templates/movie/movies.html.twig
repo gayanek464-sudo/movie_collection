@@ -559,12 +559,19 @@
 
     <script>
 
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', initMovieFavorites);
+        document.addEventListener('turbo:load', initMovieFavorites);
 
-            const favoriteButtons = document.querySelectorAll('.favorite-heart');
+        function initMovieFavorites() {
             const favoritesFilter = document.getElementById('favoritesFilter');
             const movieItems = document.querySelectorAll('.movie-item');
             const noFavorites = document.getElementById('noFavorites');
+
+            if (!favoritesFilter || favoritesFilter.dataset.initialized === 'true') {
+                return;
+            }
+
+            favoritesFilter.dataset.initialized = 'true';
 
             let favorites = JSON.parse(
                 localStorage.getItem('movieFavorites') || '[]'
@@ -573,52 +580,45 @@
             let showFavorites = false;
 
             function updateFavorites() {
-
                 let visibleFavorites = 0;
 
                 movieItems.forEach(function (item) {
-
                     const id = String(item.dataset.id);
                     const heart = item.querySelector('.favorite-heart');
 
                     const isFavorite = favorites.includes(id);
 
                     heart.classList.toggle('active', isFavorite);
-
                     heart.innerHTML = isFavorite ? '&#9829;' : '&#9825;';
 
                     const visible = !showFavorites || isFavorite;
 
-                    item.hidden = !visible;
+                    item.style.display = visible ? '' : 'none';
 
                     if (visible && isFavorite) {
                         visibleFavorites++;
                     }
-
                 });
 
-                noFavorites.hidden = !showFavorites || visibleFavorites > 0;
+                if (noFavorites) {
+                    noFavorites.hidden = !showFavorites || visibleFavorites > 0;
+                }
 
                 favoritesFilter.classList.toggle('active', showFavorites);
             }
 
-            favoriteButtons.forEach(function (button) {
+            movieItems.forEach(function (item) {
+                const heart = item.querySelector('.favorite-heart');
 
-                button.addEventListener('click', function () {
+                heart.addEventListener('click', function (event) {
+                    event.preventDefault();
 
-                    const item = button.closest('.movie-item');
                     const id = String(item.dataset.id);
 
                     if (favorites.includes(id)) {
-
-                        favorites = favorites.filter(function (favoriteId) {
-                            return favoriteId !== id;
-                        });
-
+                        favorites = favorites.filter(favId => favId !== id);
                     } else {
-
                         favorites.push(id);
-
                     }
 
                     localStorage.setItem(
@@ -627,22 +627,16 @@
                     );
 
                     updateFavorites();
-
                 });
-
             });
 
             favoritesFilter.addEventListener('click', function () {
-
                 showFavorites = !showFavorites;
-
                 updateFavorites();
-
             });
 
             updateFavorites();
-
-        });
+        }
 
     </script>
 
