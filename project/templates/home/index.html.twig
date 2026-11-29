@@ -1,0 +1,292 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Welcome | Movie Collection{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0b0f;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .home-container {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 25px;
+            background: #0b0b0f;
+        }
+
+        .hero-section {
+            width: 100%;
+            max-width: 1250px;
+            min-height: 540px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 55px;
+            padding: 70px;
+            background: #15151b;
+            border: 1px solid #292930;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+        }
+
+        .hero-content {
+            flex: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #ff303a;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 28px;
+        }
+
+        .hero-label::before {
+            content: "";
+            width: 28px;
+            height: 2px;
+            background: #e50914;
+        }
+
+        .hero-title {
+            font-size: clamp(40px, 5vw, 65px);
+            font-weight: 800;
+            line-height: 1.15;
+            margin: 0 0 25px;
+            color: #fff;
+            letter-spacing: -1.5px;
+        }
+
+        .hero-title span {
+            display: block;
+            color: #e50914;
+        }
+
+        .hero-description {
+            max-width: 490px;
+            color: #a1a1aa;
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        .browse-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+            padding: 16px 28px;
+            background: #e50914;
+            color: #fff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .browse-btn:hover {
+            background: #b80710;
+            color: #fff;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(229, 9, 20, 0.25);
+        }
+
+        .hero-footer {
+            margin-top: 45px;
+            color: #686873;
+            font-size: 11px;
+            letter-spacing: 3px;
+        }
+
+        /* RIGHT VISUAL */
+
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .movie-art {
+            width: 100%;
+            max-width: 410px;
+            height: 390px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(
+                145deg,
+                #29202a,
+                #17171d 55%,
+                #101014
+            );
+            border: 1px solid #39303a;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .movie-art::before {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            background: rgba(229, 9, 20, 0.10);
+            filter: blur(75px);
+            border-radius: 50%;
+        }
+
+        .movie-art-icon {
+            font-size: 145px;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 15px 20px rgba(0, 0, 0, 0.5));
+            transition: transform 0.4s ease;
+        }
+
+        .movie-art:hover .movie-art-icon {
+            transform: scale(1.12) rotate(-5deg);
+        }
+
+        .visual-caption {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            right: 25px;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            padding-top: 18px;
+            color: #aaaab3;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        .visual-caption span:last-child {
+            color: #e50914;
+            font-weight: 700;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 768px) {
+            .home-container {
+                padding: 30px 15px;
+            }
+
+            .hero-section {
+                flex-direction: column;
+                padding: 40px 25px;
+                text-align: center;
+                gap: 40px;
+            }
+
+            .hero-label {
+                justify-content: center;
+            }
+
+            .hero-title {
+                font-size: 40px;
+            }
+
+            .hero-description {
+                margin: auto;
+            }
+
+            .hero-footer {
+                margin-top: 30px;
+            }
+
+            .hero-visual {
+                width: 100%;
+            }
+
+            .movie-art {
+                max-width: 350px;
+                height: 300px;
+            }
+
+            .movie-art-icon {
+                font-size: 110px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+    <div class="home-container">
+
+        <div class="hero-section">
+
+            <div class="hero-content">
+
+                <div class="hero-label">
+                    YOUR PERSONAL MOVIE SPACE
+                </div>
+
+                <h1 class="hero-title">
+                    Discover Your Next
+                    <span>Favorite Movie.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Explore a collection of amazing movies.
+                    Discover different genres, find top-rated films
+                    and enjoy the world of cinema in one place.
+                </p>
+
+                <a href="{{ path('movie_index') }}" class="browse-btn">
+                    Explore Movies <span>→</span>
+                </a>
+
+                <div class="hero-footer">
+                    MOVIES · STORIES · CINEMA
+                </div>
+
+            </div>
+
+            <div class="hero-visual">
+
+                <div class="movie-art">
+
+                    <div class="movie-art-icon">🎬</div>
+
+                    <div class="visual-caption">
+                        <span>THE WORLD OF CINEMA</span>
+                        <span>01 / MOVIES</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endblock %}

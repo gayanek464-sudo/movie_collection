@@ -1,0 +1,649 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Movie Collection{% endblock %}
+
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(
+                    ellipse at top,
+                    rgba(150, 10, 25, 0.25),
+                    transparent 55%
+                ),
+                linear-gradient(
+                    135deg,
+                    #080808 0%,
+                    #151015 45%,
+                    #0b0b0f 100%
+                );
+            background-attachment: fixed;
+            color: #f5f5f5;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* NAVBAR */
+
+        .movie-navbar {
+            background: rgba(17, 17, 22, 0.95);
+            padding: 20px 5%;
+            border-bottom: 1px solid #292930;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar-brand {
+            color: #fff;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-brand span {
+            color: #e50914;
+        }
+
+        .home-link {
+            color: #d1d1d8;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .home-link:hover {
+            color: #e50914;
+        }
+
+        /* SEARCH AND FILTER */
+
+        .toolbar {
+            max-width: 1800px;
+            margin: 35px auto 30px;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-input,
+        .filter-select {
+            background: #19191f;
+            color: white;
+            border: 1px solid #34343d;
+            border-radius: 9px;
+            padding: 13px 16px;
+            outline: none;
+            min-height: 46px;
+            transition: 0.3s;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-input::placeholder {
+            color: #858590;
+        }
+
+        .filter-select {
+            min-width: 165px;
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            border-color: #e50914;
+            box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.13);
+        }
+
+        .filter-select option {
+            background: #19191f;
+            color: #fff;
+        }
+
+        .search-btn {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 9px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #b80710;
+            transform: translateY(-2px);
+        }
+
+        .favorites-btn {
+            background: #19191f;
+            color: white;
+            border: 1px solid #34343d;
+            padding: 12px 19px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .favorites-btn:hover,
+        .favorites-btn.active {
+            background: #e50914;
+            border-color: #e50914;
+        }
+
+        /* MOVIE CONTAINER */
+
+        .movie-container {
+            max-width: 1800px;
+            margin: auto;
+            padding: 25px 25px 70px;
+            min-height: 65vh;
+        }
+
+        /* HEADING */
+
+        .movie-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .movie-heading h1 {
+            color: #fff;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .movie-heading h1 span {
+            color: #e50914;
+        }
+
+        .movie-heading p {
+            color: #a1a1aa;
+            font-size: 16px;
+        }
+
+        /* MOVIE GRID */
+
+        #movieList {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .movie-item {
+            min-width: 0;
+        }
+
+        .movie-card {
+            background: #17171d;
+            border: 1px solid #292930;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 100%;
+            transition: all 0.35s ease;
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-6px);
+            border-color: #e50914;
+            box-shadow: 0 15px 30px rgba(229, 9, 20, 0.14);
+        }
+
+        /* MOVIE IMAGE */
+
+        .movie-image-wrapper {
+            overflow: hidden;
+            background: #222229;
+        }
+
+        .movie-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .movie-card:hover .movie-image {
+            transform: scale(1.05);
+        }
+
+        /* MOVIE INFORMATION */
+
+        .movie-info {
+            padding: 13px;
+            background: #17171d;
+        }
+
+        .movie-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 13px;
+            color: #fff;
+            line-height: 1.4;
+            min-height: 44px;
+        }
+
+        .movie-detail {
+            color: #b0b0bb;
+            font-size: 12px;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .movie-detail strong {
+            color: #f5f5f5;
+        }
+
+        .movie-rating {
+            color: #ffc107;
+            font-weight: 700;
+        }
+
+        .movie-description {
+            color: #9999a5;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* FAVORITE HEART */
+
+        .favorite-heart {
+            position: absolute;
+            top: 9px;
+            right: 9px;
+            z-index: 2;
+            background: rgba(15, 15, 20, 0.9);
+            color: white;
+            border: 1px solid #44444d;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .favorite-heart:hover {
+            transform: scale(1.1);
+            border-color: #e50914;
+        }
+
+        .favorite-heart.active {
+            color: #ff303a;
+            border-color: #e50914;
+        }
+
+        /* NO MOVIES */
+
+        .no-movies {
+            text-align: center;
+            color: #a1a1aa;
+            padding: 50px;
+            font-size: 18px;
+        }
+
+        /* FOOTER */
+
+        .movie-footer {
+            background: rgba(17, 17, 22, 0.95);
+            border-top: 1px solid #292930;
+            padding: 28px 20px;
+            text-align: center;
+            color: #9999a5;
+        }
+
+        .movie-footer p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .movie-footer .author {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .movie-footer .footer-date {
+            color: #e50914;
+            font-size: 13px;
+            margin-top: 9px;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1600px) {
+            #movieList {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 1200px) {
+            #movieList {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .movie-heading h1 {
+                font-size: 30px;
+            }
+
+            .movie-navbar {
+                padding: 18px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                margin-top: 25px;
+            }
+
+            .search-input,
+            .filter-select {
+                width: 100%;
+            }
+
+            #movieList {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .movie-image {
+                height: 190px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            #movieList {
+                grid-template-columns: 1fr;
+            }
+
+            .movie-image {
+                height: 250px;
+            }
+        }
+    </style>
+{% endblock %}
+
+
+
+{% block body %}
+
+
+
+    <nav class="movie-navbar">
+        <a href="{{ path('home') }}" class="navbar-brand">
+            Movie<span>Collection</span>
+        </a>
+
+        <a href="{{ path('home') }}" class="home-link">
+            Home
+        </a>
+    </nav>
+
+
+
+    <form method="GET" action="{{ path('movie_index') }}" class="toolbar">
+
+        <input
+            type="text"
+            name="search"
+            class="search-input"
+            placeholder="Search movies..."
+            value="{{ search }}"
+        >
+
+        <select name="genre" class="filter-select">
+            <option value="">All Genres</option>
+
+            {% for genre in genres %}
+                <option
+                    value="{{ genre }}"
+                    {% if selectedGenre == genre %}selected{% endif %}
+                >
+                    {{ genre }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort" class="filter-select">
+            <option value="">Default</option>
+
+            <option value="rating" {% if selectedSort == 'rating' %}selected{% endif %}>
+                Highest Rating
+            </option>
+
+            <option value="year" {% if selectedSort == 'year' %}selected{% endif %}>
+                Newest First
+            </option>
+
+            <option value="year_oldest" {% if selectedSort == 'year_oldest' %}selected{% endif %}>
+                Oldest First
+            </option>
+        </select>
+
+        <button type="submit" class="search-btn">
+            Search
+        </button>
+
+        <button type="button" class="favorites-btn" id="favoritesFilter">
+            Favorites
+        </button>
+
+    </form>
+
+
+
+    <div class="movie-container">
+
+        <div class="movie-heading">
+            <h1>Movie <span>Collection</span></h1>
+            <p>Discover amazing movies and explore the world of cinema.</p>
+        </div>
+
+        <div id="movieList">
+
+            {% for movie in movies %}
+
+                <div class="movie-item" data-id="{{ movie.id }}">
+
+                    <div class="movie-card">
+
+                        <button
+                            type="button"
+                            class="favorite-heart"
+                            aria-label="Add to favorites"
+                        >
+                            &#9825;
+                        </button>
+
+                        <div class="movie-image-wrapper">
+                            <img
+                                src="{{ movie.imageUrl }}"
+                                class="movie-image"
+                                alt="{{ movie.title }}"
+                                loading="lazy"
+                            >
+                        </div>
+
+                        <div class="movie-info">
+
+                            <h5 class="movie-title">
+                                {{ movie.title }}
+                            </h5>
+
+                            <p class="movie-detail">
+                                <strong>Director:</strong>
+                                {{ movie.director }}
+                            </p>
+
+                            <p class="movie-detail">
+                                <strong>Genre:</strong>
+                                {{ movie.genre }}
+                            </p>
+
+                            <p class="movie-detail">
+                                <strong>Release year:</strong>
+                                {{ movie.releaseYear }}
+                            </p>
+
+                            <p class="movie-detail">
+                                <strong>Rating:</strong>
+                                <span class="movie-rating">
+                                    {{ movie.rating ?? 'N/A' }}
+                                </span>
+                            </p>
+
+                            <p class="movie-description">
+                                {{ movie.description }}
+                            </p>
+
+                        </div>
+                    </div>
+                </div>
+
+            {% else %}
+
+                <div class="no-movies">
+                    No movies found.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="no-movies" id="noFavorites" hidden>
+            No favorite movies yet.
+        </p>
+
+    </div>
+
+
+
+    <footer class="movie-footer">
+        <p>Movie Collection</p>
+        <p>Created by <span class="author">Gayane Khachatryan</span></p>
+        <p class="footer-date">
+            November 2026 | All rights reserved.
+        </p>
+    </footer>
+
+
+
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const favoriteButtons = document.querySelectorAll('.favorite-heart');
+            const favoritesFilter = document.getElementById('favoritesFilter');
+            const movieItems = document.querySelectorAll('.movie-item');
+            const noFavorites = document.getElementById('noFavorites');
+
+            let favorites = JSON.parse(
+                localStorage.getItem('movieFavorites') || '[]'
+            ).map(String);
+
+            let showFavorites = false;
+
+            function updateFavorites() {
+
+                let visibleFavorites = 0;
+
+                movieItems.forEach(function (item) {
+
+                    const id = String(item.dataset.id);
+                    const heart = item.querySelector('.favorite-heart');
+
+                    const isFavorite = favorites.includes(id);
+
+                    heart.classList.toggle('active', isFavorite);
+
+                    heart.innerHTML = isFavorite ? '&#9829;' : '&#9825;';
+
+                    const visible = !showFavorites || isFavorite;
+
+                    item.hidden = !visible;
+
+                    if (visible && isFavorite) {
+                        visibleFavorites++;
+                    }
+
+                });
+
+                noFavorites.hidden = !showFavorites || visibleFavorites > 0;
+
+                favoritesFilter.classList.toggle('active', showFavorites);
+            }
+
+            favoriteButtons.forEach(function (button) {
+
+                button.addEventListener('click', function () {
+
+                    const item = button.closest('.movie-item');
+                    const id = String(item.dataset.id);
+
+                    if (favorites.includes(id)) {
+
+                        favorites = favorites.filter(function (favoriteId) {
+                            return favoriteId !== id;
+                        });
+
+                    } else {
+
+                        favorites.push(id);
+
+                    }
+
+                    localStorage.setItem(
+                        'movieFavorites',
+                        JSON.stringify(favorites)
+                    );
+
+                    updateFavorites();
+
+                });
+
+            });
+
+            favoritesFilter.addEventListener('click', function () {
+
+                showFavorites = !showFavorites;
+
+                updateFavorites();
+
+            });
+
+            updateFavorites();
+
+        });
+
+    </script>
+
+{% endblock %}
